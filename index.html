@@ -454,7 +454,7 @@ let stream=null,an=null,buf=null,raf=0;
 async function startMic(){
  try{const a=ac();
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  const src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);
+  const src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;src.connect(an);const z=a.createGain();z.gain.value=0;an.connect(z).connect(a.destination);buf=new Float32Array(an.fftSize);nf=0.002;
   $('mictxt').textContent='Lytter';$('mic').classList.add('on');$('warn').classList.remove('show');loop();
  }catch(e){$('warn').textContent='Mikrofonen kunne ikke startes her. Inde i Claude er mikrofonen spærret, så åbn Tangent fra dit eget link i Safari eller Chrome. Indtil da kan du trykke på tangenterne på skærmen.';$('warn').classList.add('show')}}
 function stopMic(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;an=null;$('mictxt').textContent='Start mikrofon';$('mic').classList.remove('on');$('lvl').style.width='0'}
@@ -467,10 +467,11 @@ function yin(b,sr){const W=b.length>>1,minT=Math.floor(sr/1200),maxT=Math.min(W-
  if(best<0)return null;
  const a=c[best-1]??c[best],bb=c[best],cc=c[best+1]??c[best];const den=a-2*bb+cc;const sh=den?(a-cc)/(2*den):0;
  return sr/(best+sh)}
-let hist=[],armed=true,minSince=1;
+let hist=[],armed=true,minSince=1,nf=0.002;
 function loop(){raf=requestAnimationFrame(loop);if(!an)return;an.getFloatTimeDomainData(buf);
  let r=0;for(let i=0;i<buf.length;i++)r+=buf[i]*buf[i];r=Math.sqrt(r/buf.length);
- const thr=0.004*(11-DB.set.sens);$('lvl').style.width=Math.min(100,r/0.15*100)+'%';
+ if(r<nf)nf=r;else nf+=(r-nf)*0.002;
+ const thr=Math.max(0.0003*(11-DB.set.sens),nf*2.5);$('lvl').style.width=Math.min(100,Math.sqrt(r/0.05)*100)+'%';
  if(performance.now()<quietUntil){hist=[];return}
  if(r<thr){armed=true;minSince=r;hist=[];return}
  minSince=Math.min(minSince,r);if(r>Math.max(thr*1.5,minSince*2.2))armed=true;
