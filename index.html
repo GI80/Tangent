@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tangent</title>
+<meta name="claude:search" content="Tangent is a Danish piano course app for beginners. It listens to a real piano through the microphone, recognises the note played, and guides the player one note at a time through course tracks: basics, reading sheet music, melodies, left hand, scales and public-domain classical pieces, shown on a staff and a keyboard. Keys can also be tapped on screen. Similar to piano learning apps with pitch detection and sight-reading drills.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#17130f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#17130f);--card:light-dark(#fff,#231d17);--ink:light-dark(#1b1612,#f6efe2);--mute:light-dark(#6d6359,#b3a796);--line:light-dark(#e6ddd0,#3a3128);--acc:#ff5a36;--ok:#2fb36d;--bad:#e23b3b;--felt:light-dark(#b8232f,#d23a45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(24px,4vw,34px)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+.screen{display:none}.screen.show{display:block}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.logo{font:700 24px Outfit,sans-serif;display:flex;align-items:center;gap:8px}
+.logo i{display:inline-block;width:14px;height:24px;background:var(--ink);border-radius:0 0 3px 3px;box-shadow:16px 0 0 var(--acc);margin-right:16px}
+.sp{flex:1}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding:24px 0}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero p{color:var(--mute);max-width:60ch}
+.profiles{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px}
+.prof{display:flex;flex-direction:column;align-items:center;gap:8px;width:110px}
+.av{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font:700 34px Outfit,sans-serif;color:#fff}
+.prof.add .av{background:var(--card);border:2px dashed var(--line);color:var(--mute)}
+.prof small{color:var(--mute);text-align:center}
+.newp{display:none;gap:8px;margin-top:16px;flex-wrap:wrap}.newp.show{display:flex}
+input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+/* kursuskort */
+.track{margin-top:26px}
+.thead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.thead h3{font-size:24px}
+.thead p{margin:0;color:var(--mute);font-size:15px;flex:1 1 260px}
+.ring{width:44px;height:44px;flex:none}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 2px 6px}
+.les{scroll-snap-align:start;flex:0 0 230px;text-align:left;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:150px}
+.les b{font:700 19px Outfit,sans-serif}.les span{color:var(--mute);font-size:14px}
+.les .st{margin-top:auto;color:var(--acc);letter-spacing:2px;font-size:18px}
+.les.cur{background:var(--tc);border-color:var(--tc);color:#fff}.les.cur span,.les.cur .st{color:#fff}
+.les.lock{opacity:.45;cursor:not-allowed}
+.les.free{background:var(--ink);color:var(--bg);border-color:var(--ink)}.les.free span{color:inherit;opacity:.75}
+.foot{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* lær */
+.learn{max-width:720px;margin:0 auto;padding:24px 16px}
+.learn p{font-size:17px}
+.learn .ill{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;margin:16px 0}
+.learn ul{padding-left:20px}.learn li{margin:6px 0}
+/* spil */
+.play{display:flex;flex-direction:column;min-height:calc(100dvh - 70px)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;flex:1 1 140px}
+.prog div{height:100%;width:0;background:var(--acc);transition:width .25s}
+.staff{width:100%;height:auto;max-height:42vh;display:block}
+.meter{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter div{height:100%;width:0;background:var(--ok)}
+.heard{font-size:14px;color:var(--mute);margin-top:6px}
+.kb{position:relative;height:clamp(130px,30vh,220px);margin:36px 8px 8px;display:flex;user-select:none;touch-action:manipulation}
+.w{flex:1;background:#fffdf8;border:1px solid #cfc5b6;border-radius:0 0 8px 8px;margin:0 1px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;color:#8a7f72;font-size:13px;font-weight:600}
+.b{position:absolute;top:0;height:60%;background:#1b1612;border-radius:0 0 6px 6px;z-index:2;border:1px solid #000}
+.w.t,.b.t{background:var(--acc);color:#fff}
+.w.hit,.b.hit{background:var(--ok)!important;color:#fff}
+.w.miss,.b.miss{background:var(--bad)!important;color:#fff}
+.w.hear,.b.hear{box-shadow:inset 0 -10px 0 #4aa3ff}
+.fing{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 14px/26px Outfit,sans-serif;text-align:center}
+.w.mc::after{content:"";position:absolute;bottom:30px;width:6px;height:6px;border-radius:50%;background:var(--felt)}
+.done{text-align:center;padding:40px 16px}
+.done .stars{font-size:56px;color:var(--acc);letter-spacing:8px;margin:16px 0}
+.note{font-size:13px;color:var(--mute)}
+.set{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.set label{display:flex;gap:6px;align-items:center;min-height:44px}
+input[type=range]{width:120px;accent-color:var(--acc)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.warn{margin:0 16px;padding:10px 14px;border-radius:12px;background:light-dark(#fff1ec,#3a1f17);font-size:14px;display:none}.warn.show{display:block}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.more{position:relative}.more summary{list-style:none;display:inline-flex;align-items:center}.more summary::-webkit-details-marker{display:none}
+.more .pop{position:absolute;right:0;bottom:calc(100% + 6px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;display:flex;flex-direction:column;min-width:240px;box-shadow:0 8px 30px rgb(0 0 0/.25)}
+.set .more{margin-left:auto}
+/* øvevisning */
+.pbar{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.ib{width:48px;height:48px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.ptitle{flex:1;display:flex;flex-direction:column;line-height:1.15}
+.ptitle span{font:700 clamp(20px,3vw,30px) Outfit,sans-serif}
+.ptitle b{font-size:13px;color:var(--mute);font-weight:600}
+.mic{display:flex;align-items:center;gap:8px}.mic .dot{width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.mic.on{background:var(--card);border-color:var(--ok);color:var(--ink)}.mic.on .dot{background:var(--ok);box-shadow:0 0 0 4px rgb(47 179 109/.25)}
+.pill{position:relative;width:130px;height:40px;border-radius:12px;background:var(--line);overflow:hidden;flex:none}
+.pill div{position:absolute;inset:0 auto 0 0;width:0;background:var(--acc);transition:width .25s}
+.pill span{position:absolute;inset:0;display:grid;place-items:center;font:700 17px Outfit,sans-serif}
+.staff{flex:1 1 auto;width:100%;min-height:0;max-height:none;display:block}
+.under{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;padding:4px 16px;min-height:40px}
+.under .msg{font-size:clamp(17px,2.4vw,24px);font-weight:600;color:var(--mute)}.under .msg.ok{color:var(--ok)}.under .msg.bad{color:var(--bad)}
+.under .heard{font-size:13px;color:var(--mute)}
+.under .meter{display:block;width:70px;height:6px;margin:0}.under .meter span{display:block;height:100%;width:0;background:var(--ok)}
+.menu{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45)}
+.menu[hidden]{display:none}
+.mpanel{height:100%;width:min(340px,86vw);background:#1b1612;color:#f6efe2;padding:calc(16px + env(safe-area-inset-top)) 16px 16px calc(16px + env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px;overflow-y:auto}
+.mb{flex:1 1 90px;min-height:84px;border-radius:16px;background:#2c241d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600}
+.mb svg{width:30px;height:30px}
+.mb#resume{background:var(--acc);color:#fff}
+.mset{width:100%;font-size:14px;color:#d8ccbb}.mset label{display:flex;gap:8px;align-items:center;min-height:44px}
+@media(orientation:landscape){body.nokb .kb{display:none}}
+/* landskab på telefon */
+@media(orientation:landscape) and (max-height:560px){
+ body.playing header.top{display:none}
+ .play{min-height:100dvh;height:100dvh}
+ .pbar{padding:6px 12px}.ib{width:42px;height:42px}
+ .btn{min-height:40px;padding:6px 12px;font-size:14px}
+ .pill{height:36px;width:110px}
+ .under{min-height:32px;padding:2px 12px}.under .msg{font-size:15px}
+ .kb{height:34vh;flex:none;margin:26px 6px 4px}
+ .fing{top:-24px;width:22px;height:22px;line-height:22px;font-size:12px}
+ .w{font-size:11px;padding-bottom:4px}
+ .learn{padding:12px 16px}.learn p{font-size:16px;margin:8px 0}
+ .learn .ill svg{max-height:38vh}
+ .done{padding:16px}.done .stars{font-size:40px;margin:8px 0}
+ .les{min-height:120px}
+}
+@media(max-width:520px){.mic span{display:none}.pill{width:84px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="logo" id="home" aria-label="Til forsiden"><i></i>Tangent</button>
+  <span class="sp"></span>
+  <span id="who" class="note"></span>
+</header>
+
+<section class="screen show" id="s-home"><div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Lær klaver, én tone ad gangen</h1>
+      <p>Sæt telefonen eller tabletten på nodestolen. Tangent lytter med mikrofonen, hører hvilken tangent du slår an, og går først videre, når du rammer den rigtige. Undervejs lærer du at læse noder.</p>
+      <div class="profiles" id="profiles"></div>
+      <form class="newp" id="newp"><input type="text" id="pname" placeholder="Navn" maxlength="20" autocomplete="off"><button class="btn pri">Opret</button></form>
+    </div>
+    <svg viewBox="0 0 400 260" aria-hidden="true" style="width:100%;height:auto">
+      <rect x="0" y="0" width="400" height="260" rx="24" fill="var(--card)" stroke="var(--line)"/>
+      <g id="heroKeys"></g>
+      <g stroke="var(--ink)" stroke-opacity=".5" stroke-width="2"><line x1="30" x2="370" y1="30" y2="30"/><line x1="30" x2="370" y1="44" y2="44"/><line x1="30" x2="370" y1="58" y2="58"/><line x1="30" x2="370" y1="72" y2="72"/><line x1="30" x2="370" y1="86" y2="86"/></g>
+      <g fill="var(--ink)"><ellipse cx="120" cy="93" rx="8" ry="6"/><ellipse cx="170" cy="86" rx="8" ry="6"/><ellipse cx="220" cy="79" rx="8" ry="6"/><ellipse cx="270" cy="72" rx="8" ry="6"/></g>
+      <ellipse cx="320" cy="65" rx="9" ry="7" fill="var(--acc)"/>
+    </svg>
+  </div>
+</div></section>
+
+<section class="screen" id="s-list"><div class="wrap">
+  <div class="thead"><h2 id="hello" style="flex:1 1 260px">Hej</h2><button class="btn pri" id="freebtn">Frit spil og mikrofontest</button></div>
+  <div id="tracks"></div>
+  <div class="foot">
+    <label class="set"><input type="checkbox" id="unlock"> Lås alle lektioner op</label>
+  </div>
+  <p class="note">Al musik er traditionel eller over 100 år gammel (fri af ophavsret). Tonenavne følger dansk skik: H er den hvide tangent mellem A og C, og B er den sorte tangent lige under H.</p>
+</div></section>
+
+<section class="screen" id="s-learn"><div class="learn">
+  <button class="btn" id="lback">Tilbage</button>
+  <p class="note" id="ltrack" style="margin-top:20px"></p>
+  <h2 id="lhead"></h2>
+  <div id="lbody"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="btn pri" id="lgo">Start øvelsen</button></div>
+</div></section>
+
+<section class="screen" id="s-play"><div class="play">
+  <div class="pbar">
+    <button class="ib" id="pause" aria-label="Pause og menu"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
+    <div class="ptitle"><span id="linstr">Spil noderne</span><b id="ltitle"></b></div>
+    <button class="btn mic" id="mic"><i class="dot"></i><span id="mictxt">Start mikrofon</span></button>
+    <div class="pill" id="pill"><div id="progbar"></div><span id="progtxt"></span></div>
+  </div>
+  <div class="warn" id="warn"></div>
+  <svg class="staff" id="staff" viewBox="0 0 1000 270" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Noder"></svg>
+  <div class="under"><span class="msg" id="msg"></span><span class="heard" id="heard">Hører: –</span><span class="meter"><span id="lvl"></span></span></div>
+  <div class="kb" id="kb"></div>
+  <div class="menu" id="menu" hidden><div class="mpanel">
+    <button class="mb" id="resume"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Fortsæt</button>
+    <button class="mb" id="restart"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Forfra</button>
+    <button class="mb" id="listen"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Lyt</button>
+    <button class="mb" id="show"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4v10M15 4v10" stroke="currentColor" stroke-width="2"/><rect x="10" y="14" width="4" height="6" fill="currentColor"/></svg>Vis tonen</button>
+    <button class="mb" id="back"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Afslut</button>
+    <div class="mset">
+      <label id="namesl"><input type="checkbox" id="names" checked> Tonenavne under noderne</label>
+      <label><input type="checkbox" id="kbl"> Vis klaviatur i landskab</label>
+      <label><input type="checkbox" id="strict"> Kræv rigtig oktav</label>
+      <label>Følsomhed <input type="range" id="sens" min="1" max="10" value="6"></label>
+    </div>
+  </div></div>
+</div></section>
+
+<section class="screen" id="s-done"><div class="wrap done">
+  <h1 id="dtitle">Godt spillet</h1>
+  <div class="stars" id="dstars"></div>
+  <p id="dtext" class="note"></p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+    <button class="btn" id="again">Spil igen</button>
+    <button class="btn" id="tolist">Alle kurser</button>
+    <button class="btn pri" id="next">Næste lektion</button>
+  </div>
+</div></section>
+
+<script>
+{
+// ---------- toner ----------
+const LET={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const DIA={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
+// intern notation: engelske bogstaver + # eller b + oktav, fx C4, F#4, Bb3
+function pn(t){const m=t.match(/^([A-G])(#|b)?(\d)$/);if(!m)throw Error('node '+t);
+ return {m:12*(+m[3]+1)+LET[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0),l:m[1],a:m[2]||'',d:DIA[m[1]]+7*+m[3]}}
+const parse=s=>s.trim().split(/\s+/).map(pn);
+const SP=['C','C#','D','D#','E','F','F#','G','G#','A','Bb','B'];
+const fromM=m=>pn(SP[m%12]+(Math.floor(m/12)-1));
+// dansk navn
+function dk(n){if(n.l==='B')return n.a==='b'?'B':n.a==='#'?'H#':'H';return n.l+(n.a==='#'?'#':n.a==='b'?'b':'')}
+const nmM=m=>dk(fromM(m));
+const okt=m=>Math.floor(m/12)-1;
+
+// ---------- kurser ----------
+const C5F='1 2 3 4 5';
+const TRACKS=[
+{id:'grund',name:'Første tangenter',color:'#ff5a36',desc:'Find rundt på klaviaturet og læg højre hånd i C-stilling.',lessons:[
+ {id:'c',title:'Find C',desc:'Det midterste C.',n:'C4 C4 C4 C4',pos:1,learn:['Klaviaturet gentager sig selv: to sorte tangenter, tre sorte tangenter, igen og igen.','C ligger altid lige til venstre for de <b>to</b> sorte tangenter. Det C, der er nærmest midten af klaveret, kaldes <b>det midterste C</b>, og det er dit hjem.','Sæt dig midt for klaveret med højre tommelfinger på det midterste C. Spil det fire gange.'],ill:'kbC'},
+ {id:'cde',title:'C, D og E',desc:'Tommel, pegefinger, langemand.',n:'C4 D4 E4 D4 C4 D4 E4 E4 D4 C4',pos:1,learn:['Fingrene har numre: tommelfinger er 1, pegefinger 2, langemand 3, ringfinger 4 og lillefinger 5.','Læg finger 1 på C, 2 på D og 3 på E. Hold fingrene let bøjede, som om du holder en appelsin.']},
+ {id:'fg',title:'C-stillingen',desc:'Én finger på hver tangent fra C til G.',n:'C4 D4 E4 F4 G4 F4 E4 D4 C4',pos:1,learn:['C-stillingen er din første håndstilling: fem fingre på fem hvide tangenter, C D E F G.','Hånden bliver liggende, og fingrene gør arbejdet. Kig på noderne, ikke på hånden, så meget du kan.']},
+ {id:'spring',title:'Små spring',desc:'Spring over en tangent.',n:'C4 E4 D4 F4 E4 G4 E4 C4',pos:1,learn:['Et spring over én tangent hedder en <b>terts</b>. På noderne går tonen fra en linje til næste linje, eller fra et mellemrum til næste mellemrum.']}
+]},
+{id:'noder',name:'Nodeskolen',color:'#2f7de1',desc:'Lær at læse noder. Tangent viser en node, og du finder den på klaveret.',lessons:[
+ {id:'n1',title:'Nodesystemet',desc:'Linjer, mellemrum og det midterste C.',quiz:'C4 D4 E4 F4 G4',learn:['Noder skrives på et <b>nodesystem</b> med fem linjer. En node sidder enten <b>på</b> en linje eller <b>i</b> et mellemrum.','Jo højere noden sidder, jo lysere er tonen, og jo længere til højre ligger tangenten.','Tegnet til venstre er <b>G-nøglen</b>. Den bruges til højre hånd. Det midterste C sidder på en lille ekstra linje under systemet, en hjælpelinje.','Nu viser Tangent én node ad gangen uden navn. Find den og spil den.'],ill:'staffC'},
+ {id:'n2',title:'Linjerne',desc:'E G H D F.',quiz:'E4 G4 B4 D5 F5',learn:['De fem linjer i G-nøglen er nedefra: <b>E G H D F</b>.','Huskeregel: <b>E</b>n <b>G</b>lad <b>H</b>und <b>D</b>anser <b>F</b>oxtrot.'],ill:'lines'},
+ {id:'n3',title:'Mellemrummene',desc:'F A C E.',quiz:'F4 A4 C5 E5',learn:['De fire mellemrum i G-nøglen er nedefra: <b>F A C E</b>.','Huskeregel: de staver det engelske ord <b>FACE</b>, ansigt.'],ill:'spaces'},
+ {id:'n4',title:'Hele G-nøglen',desc:'Blandet fra C til G.',quiz:'C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5',learn:['Nu blander vi linjer og mellemrum. Brug huskereglerne eller tæl op fra en node, du kender.','Gode ankre: det midterste C under systemet, G på anden linje (G-nøglen snurrer om den linje) og det høje C i tredje mellemrum.']},
+ {id:'n5',title:'Hjælpelinjer',desc:'Toner over og under systemet.',quiz:'A3 B3 C4 G5 A5 B5 C6',learn:['Toner, der ikke kan være på systemet, får små <b>hjælpelinjer</b>. Man tæller videre, linje, mellemrum, linje.','Under systemet: C (én hjælpelinje), H (lige under), A (to hjælpelinjer). Over systemet: A (én hjælpelinje), H, C (to hjælpelinjer).']},
+ {id:'n6',title:'F-nøglen',desc:'Basnøglen til venstre hånd.',quiz:'G2 A2 B2 C3 D3 E3 F3 G3 A3',clef:'f',learn:['Venstre hånd læser i <b>F-nøglen</b>, også kaldet basnøglen. De to prikker omkranser F-linjen.','Linjerne nedefra: <b>G H D F A</b>. Huskeregel: <b>G</b>lade <b>H</b>unde <b>D</b>anser <b>F</b>int <b>A</b>ltid.','Mellemrummene nedefra: <b>A C E G</b>. Huskeregel: <b>A</b>lle <b>C</b>owboys <b>E</b>lsker <b>G</b>uld.'],ill:'bass'},
+ {id:'n7',title:'Kryds og b',desc:'De sorte tangenter.',quiz:'F#4 C#4 G#4 Bb4 Eb4 F#4 Bb4',learn:['Et <b>kryds</b> (♯) foran en node hæver tonen en halv tone: tag tangenten lige til højre, som regel en sort. F♯ er den sorte tangent til højre for F.','Et <b>b</b> (♭) sænker en halv tone: tag tangenten lige til venstre. På dansk hedder H med b foran bare <b>B</b>.']},
+ {id:'n8',title:'Nodeværdier',desc:'Hvor længe en tone varer.',read:true,learn:['Nodens udseende fortæller, hvor længe den varer. Man tæller i slag.','<b>Helnode</b> (hul, uden hals): 4 slag. <b>Halvnode</b> (hul, med hals): 2 slag. <b>Fjerdedelsnode</b> (fyldt, med hals): 1 slag. <b>Ottendedelsnode</b> (fyldt, med fane): ½ slag.','Musik er delt i <b>takter</b> med lodrette streger. Tallene i starten, fx 4/4, betyder fire fjerdedele i hver takt.','Tæl højt "1 og 2 og 3 og 4 og", mens du spiller. Rytmeøvelser med lytning kommer i en senere version.'],ill:'values'}
+]},
+{id:'melodi1',name:'Melodier I',color:'#e05a2a',desc:'Kendte melodier i C-stillingen med højre hånd.',lessons:[
+ {id:'hcb',title:'Varme boller',desc:'Engelsk børnesang med tre toner.',n:'E4 D4 C4 E4 D4 C4 C4 C4 C4 C4 D4 D4 D4 D4 E4 D4 C4',pos:1},
+ {id:'mary',title:'Mary havde et lille lam',desc:'Amerikansk børnesang, 1830.',n:'E4 D4 C4 D4 E4 E4 E4 D4 D4 D4 E4 G4 G4 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4',pos:1},
+ {id:'ode',title:'Ode til glæden',desc:'Beethoven, 1824.',n:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4',pos:1},
+ {id:'jingle',title:'Jingle Bells',desc:'Omkvædet, Pierpont 1857.',n:'E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4 G4',pos:1},
+ {id:'saints',title:'When the Saints',desc:'Amerikansk gospel, traditionel.',n:'C4 E4 F4 G4 C4 E4 F4 G4 C4 E4 F4 G4 E4 C4 E4 D4 E4 E4 D4 C4 C4 E4 G4 G4 G4 F4 E4 F4 G4 E4 C4 D4 C4',pos:1},
+ {id:'blinke',title:'Blinke lille stjerne',desc:'Fransk folkemelodi. Stræk op til A.',n:'C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4 G4 G4 F4 F4 E4 E4 D4 G4 G4 F4 F4 E4 E4 D4 C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4',f:'1 1 4 4 5 5 4 4 4 3 3 2 2 1 5 5 4 4 3 3 2 5 5 4 4 3 3 2 1 1 4 4 5 5 4 4 4 3 3 2 2 1'},
+ {id:'mads',title:'Mester Jakob',desc:'Fransk folkemelodi. Ned til G.',n:'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4 E4 F4 G4 G4 A4 G4 F4 E4 C4 G4 A4 G4 F4 E4 C4 C4 G3 C4 C4 G3 C4'}
+]},
+{id:'melodi2',name:'Melodier II',color:'#c2410c',desc:'Hele oktaven, nye håndstillinger og fingre der går under.',lessons:[
+ {id:'cdur',title:'C-dur skala',desc:'Tommelfingeren går under.',n:'C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4',f:'1 2 3 1 2 3 4 5 4 3 2 1 3 2 1',learn:['En <b>skala</b> er otte toner i træk. C-dur er alle de hvide tangenter fra C til C.','Fem fingre rækker ikke til otte toner, så efter E smutter tommelfingeren <b>under</b> hånden og tager F. På vej ned går finger 3 over tommelfingeren.']},
+ {id:'gpos',title:'G-stillingen',desc:'Flyt hånden op til G.',n:'G4 A4 B4 C5 D5 C5 B4 A4 G4 B4 D5 B4 G4',f:'1 2 3 4 5 4 3 2 1 3 5 3 1',learn:['Ny håndstilling: tommelfinger på G over det midterste C. Fingrene ligger nu på G A H C D.']},
+ {id:'grace',title:'Amazing Grace',desc:'Engelsk salme, 1779.',n:'G4 C5 E5 C5 E5 D5 C5 A4 G4 G4 C5 E5 C5 E5 D5 G5 E5 G5 E5 G5 E5 C5 G4 A4 C5 C5 A4 G4 G4 C5 E5 C5 E5 D5 C5'},
+ {id:'gdur',title:'G-dur skala',desc:'Din første sorte tangent: F#.',n:'G4 A4 B4 C5 D5 E5 F#5 G5 F#5 E5 D5 C5 B4 A4 G4',f:'1 2 3 1 2 3 4 5 4 3 2 1 3 2 1',learn:['G-dur har én sort tangent: <b>F#</b> i stedet for F. Ellers er fingrene som i C-dur.']}
+]},
+{id:'venstre',name:'Venstre hånd',color:'#b8232f',desc:'Bas, brudte akkorder, vekselbas og Alberti-bas.',lessons:[
+ {id:'v1',title:'Bas-C-stillingen',desc:'Venstre hånd fra C til G.',n:'C3 D3 E3 F3 G3 F3 E3 D3 C3',f:'5 4 3 2 1 2 3 4 5',clef:'f',learn:['Venstre hånd læser i F-nøglen. Lillefinger (5) på C en oktav under det midterste C, tommelfinger (1) på G.','Fingernumrene er de samme som på højre hånd: tommelfinger er altid 1.']},
+ {id:'v2',title:'Brudte treklange',desc:'C, F og G én tone ad gangen.',n:'C3 E3 G3 E3 C3 F3 A3 C4 A3 F3 G3 B3 D4 B3 G3 C3 E3 G3',f:'5 3 1 3 5 5 3 1 3 5 5 3 1 3 5 5 3 1',clef:'f',learn:['En <b>treklang</b> er tre toner med et spring imellem: C-E-G er C-dur. Spillet én ad gangen kaldes den <b>brudt</b>.','C, F og G er de tre vigtigste akkorder i C-dur. Med dem kan du akkompagnere hundredvis af sange.']},
+ {id:'v3',title:'Vekselbas',desc:'Grundtone og kvint skiftevis.',n:'C3 G3 C3 G3 F3 C4 F3 C4 G3 D4 G3 D4 C3 G3 C3',f:'5 1 5 1 5 1 5 1 5 1 5 1 5 1 5',clef:'f',learn:['Vekselbas, også kaldet umpa-bas, skifter mellem akkordens grundtone og kvinten fem toner over. Det giver et stabilt, gyngende fundament.']},
+ {id:'v4',title:'Alberti-bas',desc:'Klassikernes yndlingsmønster.',n:'C3 G3 E3 G3 C3 G3 E3 G3 F3 C4 A3 C4 F3 C4 A3 C4 G3 D4 B3 D4 G3 D4 B3 D4 C3 G3 E3 G3 C3',f:'5 1 3 1 5 1 3 1 5 1 3 1 5 1 3 1 5 1 3 1 5 1 3 1 5 1 3 1 5',clef:'f',learn:['Alberti-bas brækker akkorden i mønstret <b>nederst, øverst, midt, øverst</b>. Mozart og Haydn brugte det hele tiden.']},
+ {id:'v5',title:'Mol-treklange',desc:'Den triste klang: a-mol, d-mol, e-mol.',n:'A2 C3 E3 C3 A2 D3 F3 A3 F3 D3 E3 G#3 B3 G#3 E3 A2 C3 E3',f:'5 3 1 3 5 5 3 1 3 5 5 3 1 3 5 5 3 1',clef:'f',learn:['I en <b>mol</b>-treklang er den midterste tone en halv tone lavere end i dur. A-C-E er a-mol.','E-dur med G# bruges ofte i a-mol, fordi den trækker hjem mod A.']}
+]},
+{id:'teori',name:'Skalaer og teori',color:'#0e8f8a',desc:'Dur- og molskalaer med rigtige fingersætninger.',lessons:[
+ {id:'s1',title:'F-dur skala',desc:'Én b: B i stedet for H.',n:'F4 G4 A4 Bb4 C5 D5 E5 F5 E5 D5 C5 Bb4 A4 G4 F4',f:'1 2 3 4 1 2 3 4 3 2 1 4 3 2 1',learn:['F-dur har ét b: <b>B</b> (den sorte tangent under H). Fingersætningen er speciel: tommelfingeren går under efter finger 4.']},
+ {id:'s2',title:'a-mol skala',desc:'C-durs triste søster.',n:'A4 B4 C5 D5 E5 F5 G5 A5 G5 F5 E5 D5 C5 B4 A4',f:'1 2 3 1 2 3 4 5 4 3 2 1 3 2 1',learn:['a-mol bruger de samme hvide tangenter som C-dur, men starter på A. Det kaldes <b>paralleltonearten</b>.']},
+ {id:'s3',title:'Harmonisk a-mol',desc:'Med G# til sidst.',n:'A4 B4 C5 D5 E5 F5 G#5 A5 G#5 F5 E5 D5 C5 B4 A4',f:'1 2 3 1 2 3 4 5 4 3 2 1 3 2 1',learn:['I den <b>harmoniske</b> mol-skala hæves syvende tone. Det giver et orientalsk spring mellem F og G#.']},
+ {id:'s4',title:'D-dur skala',desc:'To kryds: F# og C#.',n:'D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4',f:'1 2 3 1 2 3 4 5 4 3 2 1 3 2 1',learn:['D-dur har to kryds: <b>F#</b> og <b>C#</b>. Hver ny durtoneart opad i kvinter får ét kryds mere: C, G, D, A ...']},
+ {id:'s5',title:'d-mol skala',desc:'Harmonisk, med B og C#.',n:'D4 E4 F4 G4 A4 Bb4 C#5 D5 C#5 Bb4 A4 G4 F4 E4 D4',f:'1 2 3 1 2 3 4 5 4 3 2 1 3 2 1'}
+]},
+{id:'klassisk',name:'Klassisk',color:'#a16207',desc:'Kendte klaverstykker, højre hånds melodi.',lessons:[
+ {id:'k1',title:'Menuet i G',desc:'Fra Anna Magdalena Bachs nodebog, ca. 1725.',n:'D5 G4 A4 B4 C5 D5 G4 G4 E5 C5 D5 E5 F#5 G5 G4 G4 C5 D5 C5 B4 A4 B4 C5 B4 A4 G4 F#4 G4 A4 B4 G4 A4'},
+ {id:'k2',title:'Für Elise',desc:'Beethoven, 1810. Åbningen.',n:'E5 D#5 E5 D#5 E5 B4 D5 C5 A4 C4 E4 A4 B4 E4 G#4 B4 C5 E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4 C4 E4 A4 B4 E4 C5 B4 A4',learn:['Für Elise starter med to toner, der vipper frem og tilbage: E og D#. Brug finger 2 og 1 eller 3 og 2.','Lav en lille pause, hver gang melodien lander på A. Her spiller højre hånd det hele, venstre hånd kommer senere.']},
+ {id:'k3',title:'The Entertainer',desc:'Scott Joplin, ragtime fra 1902.',n:'D4 D#4 E4 C5 E4 C5 E4 C5 C5 D5 D#5 E5 C5 D5 E5 B4 D5 C5'},
+ {id:'k4',title:'Tyrkisk march',desc:'Mozart, ca. 1783. Åbningen.',n:'B4 A4 G#4 A4 C5 D5 C5 B4 C5 E5 F5 E5 D#5 E5 B5 A5 G#5 A5 B5 A5 G#5 A5 C6'}
+]}
+];
+const ALL=[];TRACKS.forEach(t=>t.lessons.forEach((l,i)=>{l.track=t;l.i=i;if(l.n)l.notes=parse(l.n);if(l.quiz)l.pool=parse(l.quiz);if(l.f)l.fs=l.f.split(' ').map(Number);ALL.push(l)}));
+const byId=id=>ALL.find(l=>l.id===id);
+const FING={60:1,62:2,64:3,65:4,67:5};
+const COLORS=['#ff5a36','#2f7de1','#2fb36d','#b8232f','#e0a100','#0e8f8a'];
+
+// ---------- lager ----------
+let DB={profiles:[],cur:null,set:{names:true,strict:false,sens:6,unlock:false}};
+try{const s=JSON.parse(localStorage.getItem('tangent.v1'));if(s&&s.profiles){DB=Object.assign(DB,s);DB.set=Object.assign({names:true,strict:false,sens:6,unlock:false},s.set||{})}}catch(e){}
+const save=()=>{try{localStorage.setItem('tangent.v1',JSON.stringify(DB))}catch(e){}};
+const me=()=>DB.profiles.find(p=>p.id===DB.cur);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0);document.body.classList.toggle('playing',id==='s-play');if(id!=='s-play')stopMic()}
+
+// ---------- forside ----------
+(function(){let h='';for(let i=0;i<10;i++)h+=`<rect x="${20+i*36}" y="130" width="34" height="110" rx="4" fill="${i===7?'var(--acc)':'#fffdf8'}" stroke="#cfc5b6"/>`;
+ [0,1,3,4,5,7,8].forEach(i=>h+=`<rect x="${20+i*36+24}" y="130" width="22" height="66" rx="3" fill="#1b1612"/>`);$('heroKeys').innerHTML=h})();
+function renderProfiles(){
+ $('profiles').innerHTML=DB.profiles.map(p=>{const done=Object.keys(p.prog||{}).filter(byId).length;return `<button class="prof" data-id="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name[0].toUpperCase())}</span><b>${esc(p.name)}</b><small>${done} af ${ALL.length} lektioner</small></button>`}).join('')+
+ `<button class="prof add" id="addp"><span class="av">+</span><b>Ny profil</b></button>`;
+ $('who').textContent=me()?me().name:''}
+$('profiles').addEventListener('click',e=>{const b=e.target.closest('.prof');if(!b)return;
+ if(b.id==='addp'){$('newp').classList.add('show');$('pname').focus();return}
+ DB.cur=b.dataset.id;save();openList()});
+$('newp').addEventListener('submit',e=>{e.preventDefault();const n=$('pname').value.trim();if(!n)return;
+ const p={id:'p'+Date.now(),name:n,color:COLORS[DB.profiles.length%COLORS.length],prog:{}};DB.profiles.push(p);DB.cur=p.id;save();$('pname').value='';$('newp').classList.remove('show');openList()});
+$('home').onclick=()=>{renderProfiles();show('s-home')};
+
+// ---------- kursuskort ----------
+const grundDone=p=>TRACKS[0].lessons.every(l=>p.prog[l.id]);
+function isOpen(l,p){if(DB.set.unlock)return true;const t=l.track;
+ if(l.i>0)return !!p.prog[t.lessons[l.i-1].id];
+ return t.id==='grund'||t.id==='noder'||grundDone(p)}
+function ring(pct,c){const r=18,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 22 22)" stroke-linecap="round"/><text x="22" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${Math.round(pct*100)}%</text></svg>`}
+function openList(){const p=me();if(!p){show('s-home');return}
+ $('who').textContent=p.name;$('hello').textContent='Hej '+p.name+', hvad skal vi øve?';
+ let h='';
+ TRACKS.forEach(t=>{const done=t.lessons.filter(l=>p.prog[l.id]).length;let curSet=false;
+  h+=`<div class="track" style="--tc:${t.color}"><div class="thead">${ring(done/t.lessons.length,t.color)}<h3>${t.name}</h3><p>${t.desc}</p></div><div class="row">`;
+  t.lessons.forEach(l=>{const st=p.prog[l.id]||0,open=isOpen(l,p);let cur='';if(open&&!st&&!curSet){cur=' cur';curSet=true}
+   h+=`<button class="les${open?'':' lock'}${cur}" data-id="${l.id}"><span>Lektion ${l.i+1}</span><b>${l.title}</b><span>${l.desc}</span><span class="st">${!open?'Låst':l.read?(st?'Læst':'Læs'):'★'.repeat(st)+'☆'.repeat(3-st)}</span></button>`});
+  h+='</div></div>'});
+ $('tracks').innerHTML=h;$('unlock').checked=DB.set.unlock;show('s-list');
+ document.querySelectorAll('.les.cur').forEach(c=>c.parentNode.scrollLeft=Math.max(0,c.offsetLeft-c.parentNode.offsetLeft-20))}
+$('tracks').addEventListener('click',e=>{const b=e.target.closest('.les');if(!b||b.classList.contains('lock'))return;
+ if(b.dataset.free){start(null);return}const l=byId(b.dataset.id);l.learn?openLearn(l):start(l)});
+$('freebtn').onclick=()=>start(null);
+$('unlock').onchange=e=>{DB.set.unlock=e.target.checked;save();openList()};
+
+// ---------- lær-side ----------
+function illus(k){
+ if(k==='kbC'){let s='';for(let i=0;i<14;i++)s+=`<rect x="${10+i*48}" y="10" width="46" height="150" rx="5" fill="${i===7?'var(--acc)':'#fffdf8'}" stroke="#cfc5b6"/>`;
+  [0,1,3,4,5,7,8,10,11,12].forEach(i=>s+=`<rect x="${10+i*48+32}" y="10" width="30" height="92" rx="4" fill="#1b1612"/>`);
+  s+=`<text x="${10+7*48+23}" y="150" text-anchor="middle" font-weight="700" fill="#fff">C</text><text x="${10+0*48+23}" y="150" text-anchor="middle" fill="#8a7f72">C</text>`;
+  return `<svg viewBox="0 0 692 170" width="100%">${s}</svg>`}
+ const map={staffC:['C4 D4 E4 F4 G4','g'],lines:['E4 G4 B4 D5 F5','g'],spaces:['F4 A4 C5 E5','g'],bass:['G2 B2 D3 F3 A3','f']};
+ if(map[k]){const ns=parse(map[k][0]);return `<svg viewBox="0 0 1000 230" width="100%">${staffSvg(ns,-1,map[k][1],true)}</svg>`}
+ if(k==='values'){const ink='var(--ink)';const it=[['Helnode','4 slag',0,0],['Halvnode','2 slag',0,1],['Fjerdedel','1 slag',1,1],['Ottendedel','½ slag',1,2]];
+  return `<svg viewBox="0 0 800 170" width="100%">${it.map(([a,b,f,st],i)=>{const x=100+i*200;return `<ellipse cx="${x}" cy="90" rx="16" ry="11" transform="rotate(-20 ${x} 90)" fill="${f?ink:'none'}" stroke="${ink}" stroke-width="4"/>${st?`<line x1="${x+14}" x2="${x+14}" y1="88" y2="25" stroke="${ink}" stroke-width="3"/>`:''}${st===2?`<path d="M${x+14} 25 q20 20 18 45" fill="none" stroke="${ink}" stroke-width="4"/>`:''}<text x="${x}" y="135" text-anchor="middle" font-weight="700" fill="${ink}" font-size="20">${a}</text><text x="${x}" y="160" text-anchor="middle" fill="var(--mute)" font-size="17">${b}</text>`}).join('')}</svg>`}
+ return ''}
+let pending=null;
+function openLearn(l){pending=l;$('ltrack').textContent=l.track.name+', lektion '+(l.i+1);$('lhead').textContent=l.title;
+ $('lbody').innerHTML=l.learn.map((p,i)=>`<p>${p}</p>`+(i===0&&l.ill?`<div class="ill">${illus(l.ill)}</div>`:'')).join('');
+ $('lgo').textContent=l.read?'Forstået':'Start øvelsen';show('s-learn')}
+$('lback').onclick=openList;
+$('lgo').onclick=()=>{const l=pending;if(l.read){const p=me();if(p){p.prog[l.id]=3;save()}openList()}else start(l)};
+
+// ---------- tastatur ----------
+let LO=48,HI=72;
+const black=m=>[1,3,6,8,10].includes(m%12);
+function buildKb(notes){
+ if(notes&&notes.length){const ms=notes.map(n=>n.m);let lo=Math.floor(Math.min(...ms)/12)*12,hi=Math.ceil(Math.max(...ms)/12)*12;
+  if(hi-lo<24){if(lo>=48&&hi<=72){lo=48;hi=72}else hi=lo+24}LO=lo;HI=hi}else{LO=48;HI=72}
+ const whites=[];for(let m=LO;m<=HI;m++)if(!black(m))whites.push(m);const W=whites.length;let h='';
+ whites.forEach(m=>h+=`<div class="w${m===60?' mc':''}" data-m="${m}">${nmM(m)}</div>`);
+ for(let m=LO;m<=HI;m++)if(black(m)){const wi=whites.indexOf(m-1)+1;h+=`<div class="b" data-m="${m}" style="left:calc(${wi/W*100}% - ${100/W*0.3}%);width:${100/W*0.6}%"></div>`}
+ $('kb').innerHTML=h}
+const key=m=>$('kb').querySelector(`[data-m="${m}"]`);
+function flash(m,c,ms=450){const k=key(m);if(!k)return;k.classList.add(c);setTimeout(()=>k.classList.remove(c),ms)}
+$('kb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();const m=+k.dataset.m;tone(m);onNote(m,true)});
+
+// ---------- lyd ----------
+let AC=null,quietUntil=0;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function tone(m,when=0,dur=1.2){try{const a=ac(),t=a.currentTime+when,f=440*2**((m-69)/12);
+ [[1,'triangle',.35],[2,'sine',.12],[3,'sine',.05]].forEach(([mul,type,g])=>{const o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.value=f*mul;
+ v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(v).connect(a.destination);o.start(t);o.stop(t+dur+.05)});
+ quietUntil=Math.max(quietUntil,performance.now()+(when+dur*.8)*1000)}catch(e){}}
+
+// ---------- nodesystem ----------
+function staffSvg(notes,cur,clef,names,quiz,fing,VW=1000){
+ const top=95,g=20,bot=top+4*g,ref=clef==='f'?18:30,ink='var(--ink)';let s='';const cnt=VW<1000?4:8,gap=(VW-260)/(cnt-1);
+ s+=`<rect x="0" y="${top-6}" width="${VW}" height="${4*g+12}" fill="var(--card)"/>`;
+ for(let i=0;i<5;i++)s+=`<line x1="0" x2="${VW}" y1="${top+i*g}" y2="${top+i*g}" stroke="${ink}" stroke-opacity=".7" stroke-width="2"/>`;
+ s+=clef==='f'?`<text x="26" y="${top+56}" font-size="90" fill="${ink}" font-family="serif">𝄢</text>`:`<text x="22" y="${bot+16}" font-size="132" fill="${ink}" font-family="serif">𝄞</text>`;
+ const yOf=d=>bot-(d-ref)*g/2;
+ function head(n,x,c,lbl,fi,curr){const d=n.d,y=yOf(d);let o='';
+  for(let l=ref-2;l>=d;l-=2)o+=`<line x1="${x-24}" x2="${x+24}" y1="${yOf(l)}" y2="${yOf(l)}" stroke="${ink}" stroke-opacity=".7" stroke-width="2"/>`;
+  for(let l=ref+10;l<=d;l+=2)o+=`<line x1="${x-24}" x2="${x+24}" y1="${yOf(l)}" y2="${yOf(l)}" stroke="${ink}" stroke-opacity=".7" stroke-width="2"/>`;
+  const up=d<ref+4,sy=up?y-64:y+64;o+=`<line x1="${up?x+13:x-13}" x2="${up?x+13:x-13}" y1="${y}" y2="${sy}" stroke="${c}" stroke-width="3.5"/>`;
+  o+=`<ellipse cx="${x}" cy="${y}" rx="15" ry="10.5" transform="rotate(-20 ${x} ${y})" fill="${c}"/>`;
+  if(n.a)o+=`<text x="${x-42}" y="${y+10}" font-size="32" fill="${c}">${n.a==='#'?'♯':'♭'}</text>`;
+  const fy=Math.max(curr?44:30,Math.min(top-26,Math.min(y,sy)-28));
+  if(curr){o+=`<rect x="${x-24}" y="${fy-36}" width="48" height="44" rx="12" fill="var(--acc)"/><path d="M${x-9} ${fy+8}l9 11 9-11z" fill="var(--acc)"/>`;
+   o+=`<text x="${x}" y="${fy-5}" text-anchor="middle" font-size="26" font-weight="700" font-family="Outfit,sans-serif" fill="#fff">${fi||'↓'}</text>`}
+  else if(fi)o+=`<text x="${x}" y="${fy}" text-anchor="middle" font-size="24" font-weight="700" font-family="Outfit,sans-serif" fill="${c}" fill-opacity=".8">${fi}</text>`;
+  if(lbl)o+=`<text x="${x}" y="262" text-anchor="middle" font-size="22" font-weight="700" font-family="Outfit,sans-serif" fill="${c}">${dk(n)}</text>`;
+  return o}
+ if(cur<0){notes.forEach((n,i)=>s+=head(n,180+i*(700/Math.max(1,notes.length-1||1)),ink,true));return s}
+ if(!notes.length)return s;
+ const from=Math.max(0,cur-1),to=Math.min(notes.length,from+cnt);
+ for(let i=from;i<to;i++){const x=190+(i-from)*gap;const c=i<cur?'var(--ok)':i===cur?'var(--acc)':ink;
+  if(quiz&&i>cur)continue;
+  s+=head(notes[i],x,c,quiz?i<cur:names,fing?fing(i):0,i===cur)}
+ return s}
+
+// ---------- øvelse ----------
+let L=null,seq=[],idx=0,wrong=0,last=null,hinted=false;
+function makeQuiz(pool,n=12){const out=[];let prev=null;for(let i=0;i<n;i++){let c;do{c=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&c===prev);out.push(c);prev=c}return out}
+function start(l){L=l;idx=0;wrong=0;last=null;
+ seq=!l?[]:l.pool?makeQuiz(l.pool):l.notes;buildKb(l?(l.pool||seq):null);
+ $('ltitle').textContent=l?l.track.name+' · '+l.title:'Spil løs og se hvad Tangent hører';
+ $('linstr').textContent=!l?'Frit spil':l.pool?'Find noden':'Spil noderne';
+ $('show').style.display=l?'':'none';$('restart').style.display=l?'':'none';
+ $('listen').style.display=l&&!l.pool?'':'none';$('namesl').style.display=l&&!l.pool?'':'none';
+ $('pill').style.visibility=l?'':'hidden';$('menu').hidden=true;
+ $('msg').className='msg';$('msg').textContent=!l?'Slå en tangent an.':l.pool?'Læs noden og spil den.':l.desc;
+ show('s-play');draw()}
+function fingerFor(i){if(!L)return 0;if(L.fs)return L.fs[i];if(L.pos)return FING[seq[i].m]||0;return 0}
+function draw(){
+ document.querySelectorAll('#kb .t').forEach(k=>k.classList.remove('t'));document.querySelectorAll('#kb .fing').forEach(f=>f.remove());
+ const clef=L&&L.clef||'g';
+ if(!L){$('staff').setAttribute('viewBox','0 0 1000 270');$('staff').innerHTML=staffSvg(last!=null?[fromM(last)]:[],0,last!=null&&last<60?'f':'g',true);return}
+ const fin=idx>=seq.length,t=seq[Math.min(idx,seq.length-1)];hinted=false;
+ if(!L.pool&&!fin){const k=key(t.m);if(k){k.classList.add('t');const fi=fingerFor(idx);if(fi){const f=document.createElement('span');f.className='fing';f.textContent=fi;k.appendChild(f)}}}
+ $('progbar').style.width=(idx/seq.length*100)+'%';$('progtxt').textContent=Math.min(idx+1,seq.length)+'/'+seq.length;
+ const VW=innerWidth<600?600:1000;$('staff').setAttribute('viewBox',`0 0 ${VW} 270`);
+ $('staff').innerHTML=staffSvg(seq,idx,clef,DB.set.names,!!L.pool,L.pool?null:fingerFor,VW)}
+addEventListener('resize',()=>{if($('s-play').classList.contains('show'))draw()});
+function onNote(m,tap){if(!$('menu').hidden)return;last=m;
+ if(!L){flash(m,'hit');draw();$('msg').textContent=nmM(m)+okt(m)+(m===60?' (det midterste C)':'');return}
+ if(idx>=seq.length)return;
+ const t=seq[idx].m;const ok=DB.set.strict||tap?m===t:m%12===t%12;
+ if(ok){flash(m,'hit');idx++;$('msg').className='msg ok';$('msg').textContent=L.pool?'Rigtigt, det var '+dk(seq[idx-1])+'.':['Godt!','Rigtigt!','Fint!','Ja!'][idx%4];
+  draw();if(idx>=seq.length)setTimeout(finish,600)}
+ else{wrong++;flash(m,'miss');$('msg').className='msg bad';
+  const dir=m<t?'højere (til højre)':'lavere (til venstre)';
+  $('msg').textContent=L.pool?`Det var ${nmM(m)}. Den rigtige ligger ${dir}.`:`Det var ${nmM(m)}. Prøv ${dk(seq[idx])}, lidt ${dir}.`}}
+function finish(){const st=wrong<=1?3:wrong<=4?2:1;const p=me();
+ if(p&&L){p.prog[L.id]=Math.max(p.prog[L.id]||0,st);save()}
+ $('dtitle').textContent=st===3?'Flot klaret!':st===2?'Godt spillet!':'Du kom igennem!';
+ $('dstars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ $('dtext').textContent=wrong?`${wrong} forkerte toner undervejs. Prøv igen for flere stjerner.`:'Ingen fejl. Imponerende.';
+ const nx=L.track.lessons[L.i+1];$('next').style.display=nx?'':'none';show('s-done')}
+$('again').onclick=()=>start(L);$('tolist').onclick=openList;
+$('next').onclick=()=>{const nx=L.track.lessons[L.i+1];nx.learn?openLearn(nx):start(nx)};
+$('back').onclick=openList;$('restart').onclick=()=>start(L);
+const menu=o=>{$('menu').hidden=!o};
+$('pause').onclick=()=>menu(true);$('resume').onclick=()=>menu(false);
+$('menu').addEventListener('click',e=>{if(e.target.id==='menu')menu(false)});
+const kbv=()=>document.body.classList.toggle('nokb',!DB.set.kbl);
+$('kbl').checked=!!DB.set.kbl;kbv();$('kbl').onchange=e=>{DB.set.kbl=e.target.checked;save();kbv()};
+$('show').onclick=()=>{menu(false);const t=seq[idx];if(!t)return;tone(t.m);flash(t.m,'hit',600);$('msg').className='msg';$('msg').textContent='Tonen er '+dk(t)+(okt(t.m)===4?'':' ('+(t.m<60?'under':'over')+' det midterste C)')+'.';if(L.pool){const k=key(t.m);if(k)k.classList.add('t')}};
+$('listen').onclick=()=>{menu(false);seq.forEach((n,i)=>{tone(n.m,i*.45,.6);setTimeout(()=>flash(n.m,'hear',400),i*450)})};
+$('names').checked=DB.set.names;$('strict').checked=DB.set.strict;$('sens').value=DB.set.sens;
+$('names').onchange=e=>{DB.set.names=e.target.checked;save();draw()};
+$('strict').onchange=e=>{DB.set.strict=e.target.checked;save()};
+$('sens').oninput=e=>{DB.set.sens=+e.target.value;save()};
+
+// ---------- mikrofon + tonegenkendelse (YIN) ----------
+let stream=null,an=null,buf=null,raf=0;
+async function startMic(){
+ try{const a=ac();
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);
+  $('mictxt').textContent='Lytter';$('mic').classList.add('on');$('warn').classList.remove('show');loop();
+ }catch(e){$('warn').textContent='Mikrofonen kunne ikke startes her. Inde i Claude er mikrofonen spærret, så åbn Tangent fra dit eget link i Safari eller Chrome. Indtil da kan du trykke på tangenterne på skærmen.';$('warn').classList.add('show')}}
+function stopMic(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;an=null;$('mictxt').textContent='Start mikrofon';$('mic').classList.remove('on');$('lvl').style.width='0'}
+$('mic').onclick=()=>stream?stopMic():startMic();
+function yin(b,sr){const W=b.length>>1,minT=Math.floor(sr/1200),maxT=Math.min(W-1,Math.floor(sr/60));const d=new Float32Array(maxT+1);
+ for(let t=1;t<=maxT;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}d[t]=s}
+ let run=0,best=-1;const c=new Float32Array(maxT+1);c[0]=1;
+ for(let t=1;t<=maxT;t++){run+=d[t];c[t]=run?d[t]*t/run:1}
+ for(let t=minT;t<=maxT;t++){if(c[t]<.15){while(t+1<=maxT&&c[t+1]<c[t])t++;best=t;break}}
+ if(best<0)return null;
+ const a=c[best-1]??c[best],bb=c[best],cc=c[best+1]??c[best];const den=a-2*bb+cc;const sh=den?(a-cc)/(2*den):0;
+ return sr/(best+sh)}
+let hist=[],armed=true,minSince=1;
+function loop(){raf=requestAnimationFrame(loop);if(!an)return;an.getFloatTimeDomainData(buf);
+ let r=0;for(let i=0;i<buf.length;i++)r+=buf[i]*buf[i];r=Math.sqrt(r/buf.length);
+ const thr=0.004*(11-DB.set.sens);$('lvl').style.width=Math.min(100,r/0.15*100)+'%';
+ if(performance.now()<quietUntil){hist=[];return}
+ if(r<thr){armed=true;minSince=r;hist=[];return}
+ minSince=Math.min(minSince,r);if(r>Math.max(thr*1.5,minSince*2.2))armed=true;
+ const f=yin(buf,AC.sampleRate);if(!f){hist=[];return}
+ const m=Math.round(69+12*Math.log2(f/440));hist.push(m);if(hist.length>3)hist.shift();
+ if(hist.length===3&&hist.every(x=>x===m)){$('heard').textContent='Hører: '+nmM(m)+okt(m);
+  document.querySelectorAll('#kb .hear').forEach(k=>k.classList.remove('hear'));const k=key(m);if(k)k.classList.add('hear');
+  if(armed){armed=false;minSince=r;hist=[];onNote(m,false)}}}
+
+renderProfiles();
+}
+</script>
+</body>
+</html>
