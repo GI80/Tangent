@@ -292,7 +292,7 @@ const save=()=>{try{localStorage.setItem('tangent.v1',JSON.stringify(DB))}catch(
 const me=()=>DB.profiles.find(p=>p.id===DB.cur);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0);document.body.classList.toggle('playing',id==='s-play');if(id!=='s-play')stopMic()}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0);document.body.classList.toggle('playing',id==='s-play')}
 
 // ---------- forside ----------
 (function(){let h='';for(let i=0;i<10;i++)h+=`<rect x="${20+i*36}" y="130" width="34" height="110" rx="4" fill="${i===7?'var(--acc)':'#fffdf8'}" stroke="#cfc5b6"/>`;
@@ -407,7 +407,8 @@ function start(l){L=l;idx=0;wrong=0;last=null;
  $('listen').style.display=l&&!l.pool?'':'none';$('namesl').style.display=l&&!l.pool?'':'none';
  $('pill').style.visibility=l?'':'hidden';$('menu').hidden=true;
  $('msg').className='msg';$('msg').textContent=!l?'Slå en tangent an.':l.pool?'Læs noden og spil den.':l.desc;
- show('s-play');draw()}
+ show('s-play');draw();
+ if(!micLive())startMic()}
 function fingerFor(i){if(!L)return 0;if(L.fs)return L.fs[i];if(L.pos)return FING[seq[i].m]||0;return 0}
 function draw(){
  document.querySelectorAll('#kb .t').forEach(k=>k.classList.remove('t'));document.querySelectorAll('#kb .fing').forEach(f=>f.remove());
@@ -419,7 +420,7 @@ function draw(){
  const VW=innerWidth<600?600:1000;$('staff').setAttribute('viewBox',`0 0 ${VW} 270`);
  $('staff').innerHTML=staffSvg(seq,idx,clef,DB.set.names,!!L.pool,L.pool?null:fingerFor,VW)}
 addEventListener('resize',()=>{if($('s-play').classList.contains('show'))draw()});
-function onNote(m,tap){if(!$('menu').hidden)return;last=m;
+function onNote(m,tap){if(!$('menu').hidden||!$('s-play').classList.contains('show'))return;last=m;
  if(!L){flash(m,'hit');draw();$('msg').textContent=nmM(m)+okt(m)+(m===60?' (det midterste C)':'');return}
  if(idx>=seq.length)return;
  const t=seq[idx].m;const ok=DB.set.strict||tap?m===t:m%12===t%12;
@@ -451,7 +452,9 @@ $('sens').oninput=e=>{DB.set.sens=+e.target.value;save()};
 
 // ---------- mikrofon + tonegenkendelse (YIN) ----------
 let stream=null,an=null,buf=null,raf=0;
+const micLive=()=>stream&&stream.getAudioTracks().some(t=>t.readyState==='live');
 async function startMic(){
+ if(stream&&!micLive())stopMic();if(stream)return;
  try{const a=ac();
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;src.connect(an);const z=a.createGain();z.gain.value=0;an.connect(z).connect(a.destination);buf=new Float32Array(an.fftSize);nf=0.002;
@@ -459,6 +462,7 @@ async function startMic(){
  }catch(e){$('warn').textContent='Mikrofonen kunne ikke startes her. Inde i Claude er mikrofonen spærret, så åbn Tangent fra dit eget link i Safari eller Chrome. Indtil da kan du trykke på tangenterne på skærmen.';$('warn').classList.add('show')}}
 function stopMic(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;an=null;$('mictxt').textContent='Start mikrofon';$('mic').classList.remove('on');$('lvl').style.width='0'}
 $('mic').onclick=()=>stream?stopMic():startMic();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stream&&!micLive()){stopMic();if($('s-play').classList.contains('show'))startMic()}});
 function yin(b,sr){const W=b.length>>1,minT=Math.floor(sr/1200),maxT=Math.min(W-1,Math.floor(sr/60));const d=new Float32Array(maxT+1);
  for(let t=1;t<=maxT;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}d[t]=s}
  let run=0,best=-1;const c=new Float32Array(maxT+1);c[0]=1;
