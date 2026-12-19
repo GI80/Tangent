@@ -90,7 +90,7 @@ input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;bo
 .heard{font-size:14px;color:var(--mute);margin-top:6px}
 .kb{position:relative;height:clamp(130px,30vh,220px);margin:36px 8px 8px;display:flex;user-select:none;touch-action:manipulation}
 .w{flex:1;background:#fffdf8;border:1px solid #cfc5b6;border-radius:0 0 8px 8px;margin:0 1px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;color:#8a7f72;font-size:13px;font-weight:600}
-.b{position:absolute;top:0;height:60%;background:#1b1612;border-radius:0 0 6px 6px;z-index:2;border:1px solid #000}
+.b{position:absolute;top:0;height:60%;background:#1b1612;border-radius:0 0 6px 6px;z-index:2;border:1px solid #000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;color:#cfc2ee;font-size:10px;font-weight:700;overflow:hidden}
 .w.t,.b.t{background:var(--acc);color:#fff}
 .w.hit,.b.hit{background:var(--ok)!important;color:#fff}
 .w.miss,.b.miss{background:var(--bad)!important;color:#fff}
@@ -337,7 +337,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0);document.body.classList.toggle('playing',id==='s-play')}
 
 // ---------- forside ----------
-(function(){let h='',W=312/14;for(let i=0;i<14;i++)h+=`<rect x="${84+i*W}" y="222" width="${W-2}" height="84" rx="4" fill="${i===7?'#ff5a36':'#fffdf8'}"/>`;
+(function(){let h='',W=312/14;for(let i=0;i<14;i++)h+=`<rect x="${84+i*W}" y="222" width="${W-2}" height="84" rx="4" fill="${i===7?'#ff5a36':'#fffdf8'}"/>`+`<text x="${84+i*W+W/2-1}" y="298" text-anchor="middle" font-size="11" font-weight="700" font-family="Outfit,sans-serif" fill="${i===7?'#fff':'#6b5f86'}">${'CDEFGAH'[i%7]}</text>`;
  [0,1,3,4,5,7,8,10,11,12].forEach(i=>h+=`<rect x="${84+i*W+W*.65}" y="222" width="${W*.62}" height="50" rx="3" fill="#1b1612"/>`);$('heroKeys').innerHTML=h})();
 function renderProfiles(){
  $('profiles').innerHTML=DB.profiles.map(p=>{const done=Object.keys(p.prog||{}).filter(byId).length;return `<button class="prof" data-id="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name[0].toUpperCase())}</span><b>${esc(p.name)}</b><small>${done} af ${ALL.length} lektioner</small></button>`}).join('')+
@@ -372,15 +372,13 @@ $('freebtn').onclick=()=>start(null);
 $('unlock').onchange=e=>{DB.set.unlock=e.target.checked;save();openList()};
 
 // ---------- lær-side ----------
+function kbSvg(hl){const WL='CDEFGAH',BL={0:'C#',1:'D#',3:'F#',4:'G#',5:'B'};let s='';
+ for(let i=0;i<14;i++){const c=hl[i];s+=`<rect x="${10+i*48}" y="10" width="46" height="150" rx="5" fill="${c||'#fffdf8'}" stroke="#cfc5b6"/><text x="${10+i*48+23}" y="148" text-anchor="middle" font-size="20" font-weight="700" font-family="Outfit,sans-serif" fill="${c?'#fff':'#6b5f86'}">${WL[i%7]}</text>`}
+ [0,1,3,4,5,7,8,10,11,12].forEach(i=>s+=`<rect x="${10+i*48+32}" y="10" width="30" height="92" rx="4" fill="#1b1612"/><text x="${10+i*48+47}" y="92" text-anchor="middle" font-size="11" font-weight="700" font-family="Inter,sans-serif" fill="#cfc2ee">${BL[i%7]}</text>`);
+ s+=`<text x="${10+7*48+23}" y="124" text-anchor="middle" font-size="11" fill="${hl[7]?'#fff':'#6b5f86'}">midt</text>`;
+ return `<svg viewBox="0 0 692 170" width="100%" role="img" aria-label="Klaviatur med tonenavne">${s}</svg>`}
 function illus(k){
- if(k==='kbFG'){let s='';for(let i=0;i<14;i++)s+=`<rect x="${10+i*48}" y="10" width="46" height="150" rx="5" fill="${i===10?'#2f7de1':i===11?'#8b5cf6':'#fffdf8'}" stroke="#cfc5b6"/>`;
-  [0,1,3,4,5,7,8,10,11,12].forEach(i=>s+=`<rect x="${10+i*48+32}" y="10" width="30" height="92" rx="4" fill="#1b1612"/>`);
-  s+=`<text x="${10+7*48+23}" y="150" text-anchor="middle" font-weight="700" fill="#8a7f72">C</text><text x="${10+10*48+23}" y="150" text-anchor="middle" font-weight="700" fill="#fff">F</text><text x="${10+11*48+23}" y="150" text-anchor="middle" font-weight="700" fill="#fff">G</text>`;
-  return `<svg viewBox="0 0 692 170" width="100%">${s}</svg>`}
- if(k==='kbC'){let s='';for(let i=0;i<14;i++)s+=`<rect x="${10+i*48}" y="10" width="46" height="150" rx="5" fill="${i===7?'var(--acc)':'#fffdf8'}" stroke="#cfc5b6"/>`;
-  [0,1,3,4,5,7,8,10,11,12].forEach(i=>s+=`<rect x="${10+i*48+32}" y="10" width="30" height="92" rx="4" fill="#1b1612"/>`);
-  s+=`<text x="${10+7*48+23}" y="150" text-anchor="middle" font-weight="700" fill="#fff">C</text><text x="${10+0*48+23}" y="150" text-anchor="middle" fill="#8a7f72">C</text>`;
-  return `<svg viewBox="0 0 692 170" width="100%">${s}</svg>`}
+ if(k==='kbFG'||k==='kbC')return kbSvg(k==='kbC'?{7:'#ff5a36'}:{7:'#ff5a36',10:'#2f7de1',11:'#8b5cf6'});
  if(k==='stems'){const ns=parse('E4 G4 B4 D5 F5');return `<svg viewBox="0 0 1000 270" width="100%">${staffSvg(ns,-1,'g',true)}<text x="540" y="30" text-anchor="middle" font-size="22" fill="var(--mute)" font-family="Inter,sans-serif">Halsen vender ned fra midterlinjen. Tonen er den samme.</text></svg>`}
  const map={staffC:['C4 D4 E4 F4 G4','g'],lines:['E4 G4 B4 D5 F5','g'],spaces:['F4 A4 C5 E5','g'],bass:['G2 B2 D3 F3 A3','f']};
  if(map[k]){const ns=parse(map[k][0]);return `<svg viewBox="0 0 1000 230" width="100%">${staffSvg(ns,-1,map[k][1],true)}</svg>`}
@@ -402,7 +400,7 @@ function buildKb(notes){
   if(hi-lo<24){if(lo>=48&&hi<=72){lo=48;hi=72}else hi=lo+24}LO=lo;HI=hi}else{LO=48;HI=72}
  const whites=[];for(let m=LO;m<=HI;m++)if(!black(m))whites.push(m);const W=whites.length;let h='';
  whites.forEach(m=>h+=`<div class="w${m===60?' mc':''}" data-m="${m}">${nmM(m)}</div>`);
- for(let m=LO;m<=HI;m++)if(black(m)){const wi=whites.indexOf(m-1)+1;h+=`<div class="b" data-m="${m}" style="left:calc(${wi/W*100}% - ${100/W*0.3}%);width:${100/W*0.6}%"></div>`}
+ for(let m=LO;m<=HI;m++)if(black(m)){const wi=whites.indexOf(m-1)+1;h+=`<div class="b" data-m="${m}" style="left:calc(${wi/W*100}% - ${100/W*0.3}%);width:${100/W*0.6}%"><span>${nmM(m)}</span></div>`}
  $('kb').innerHTML=h}
 const key=m=>$('kb').querySelector(`[data-m="${m}"]`);
 function flash(m,c,ms=450){const k=key(m);if(!k)return;k.classList.add(c);setTimeout(()=>k.classList.remove(c),ms)}
