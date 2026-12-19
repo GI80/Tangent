@@ -117,6 +117,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .ptitle b{font-size:13px;color:var(--mute);font-weight:600}
 .mic{display:flex;align-items:center;gap:8px}.mic .dot{width:10px;height:10px;border-radius:50%;background:var(--mute)}
 .mic.on{background:var(--card);border-color:var(--ok);color:var(--ink)}.mic.on .dot{background:var(--ok);box-shadow:0 0 0 4px rgb(47 179 109/.25)}
+.btn#help.on{background:#8b5cf6;border-color:#8b5cf6;color:#fff}
 .pill{position:relative;width:130px;height:40px;border-radius:12px;background:var(--line);overflow:hidden;flex:none}
 .pill div{position:absolute;inset:0 auto 0 0;width:0;background:var(--acc);transition:width .25s}
 .pill span{position:absolute;inset:0;display:grid;place-items:center;font:700 17px Outfit,sans-serif}
@@ -203,6 +204,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
   <div class="pbar">
     <button class="ib" id="pause" aria-label="Pause og menu"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
     <div class="ptitle"><span id="linstr">Spil noderne</span><b id="ltitle"></b></div>
+    <button class="btn" id="help">Hjælp</button>
     <button class="btn mic" id="mic"><i class="dot"></i><span id="mictxt">Start mikrofon</span></button>
     <div class="pill" id="pill"><div id="progbar"></div><span id="progtxt"></span></div>
   </div>
@@ -262,8 +264,8 @@ const TRACKS=[
  {id:'spring',title:'Små spring',desc:'Spring over en tangent.',n:'C4 E4 D4 F4 E4 G4 E4 C4',pos:1,learn:['Et spring over én tangent hedder en <b>terts</b>. På noderne går tonen fra en linje til næste linje, eller fra et mellemrum til næste mellemrum.']}
 ]},
 {id:'noder',name:'Nodeskolen',color:'#2f7de1',desc:'Lær at læse noder. Tangent viser en node, og du finder den på klaveret.',lessons:[
- {id:'n1',title:'Nodesystemet',desc:'Linjer, mellemrum og det midterste C.',quiz:'C4 D4 E4 F4 G4',learn:['Noder skrives på et <b>nodesystem</b> med fem linjer. En node sidder enten <b>på</b> en linje eller <b>i</b> et mellemrum.','Jo højere noden sidder, jo lysere er tonen, og jo længere til højre ligger tangenten.','Tegnet til venstre er <b>G-nøglen</b>. Den bruges til højre hånd. Det midterste C sidder på en lille ekstra linje under systemet, en hjælpelinje.','Nu viser Tangent én node ad gangen uden navn. Find den og spil den.'],ill:'staffC'},
- {id:'n2',title:'Linjerne',desc:'E G H D F.',quiz:'E4 G4 B4 D5 F5',learn:['De fem linjer i G-nøglen er nedefra: <b>E G H D F</b>.','Huskeregel: <b>E</b>n <b>G</b>lad <b>H</b>und <b>D</b>anser <b>F</b>oxtrot.'],ill:'lines'},
+ {id:'n1',title:'Nodesystemet',desc:'Linjer, mellemrum og det midterste C.',quiz:'C4 D4 E4 F4 G4',learn:['Noder skrives på et <b>nodesystem</b> med fem linjer. En node sidder enten <b>på</b> en linje eller <b>i</b> et mellemrum.','Jo højere noden sidder, jo lysere er tonen, og jo længere til højre ligger tangenten.','Tegnet til venstre er <b>G-nøglen</b>. Den bruges til højre hånd. Det midterste C sidder på en lille ekstra linje under systemet, en hjælpelinje.','<b>Halsen</b> (den lodrette streg) vender op på de nederste noder og ned fra den midterste linje og opefter. Det ændrer ikke tonen. Kig kun på, hvor det runde <b>nodehoved</b> sidder.','Nu viser Tangent én node ad gangen uden navn. Find den og spil den. Er du i tvivl, så tryk på <b>Hjælp</b> øverst. Så står bogstaverne ved linjerne.'],ill:'staffC'},
+ {id:'n2',title:'Linjerne',desc:'E G H D F.',quiz:'E4 G4 B4 D5 F5',learn:['De fem linjer i G-nøglen er nedefra: <b>E G H D F</b>.','Her møder du noder, hvor halsen vender <b>nedad</b>. Det er helt normalt fra den midterste linje (H) og opefter, og det betyder ikke noget for tonen. Tæl kun linjen, nodehovedet sidder på.','Huskeregel: <b>E</b>n <b>G</b>lad <b>H</b>und <b>D</b>anser <b>F</b>oxtrot.'],ill:'stems'},
  {id:'n3',title:'Mellemrummene',desc:'F A C E.',quiz:'F4 A4 C5 E5',learn:['De fire mellemrum i G-nøglen er nedefra: <b>F A C E</b>.','Huskeregel: de staver det engelske ord <b>FACE</b>, ansigt.'],ill:'spaces'},
  {id:'n4',title:'Hele G-nøglen',desc:'Blandet fra C til G.',quiz:'C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5',learn:['Nu blander vi linjer og mellemrum. Brug huskereglerne eller tæl op fra en node, du kender.','Gode ankre: det midterste C under systemet, G på anden linje (G-nøglen snurrer om den linje) og det høje C i tredje mellemrum.']},
  {id:'n5',title:'Hjælpelinjer',desc:'Toner over og under systemet.',quiz:'A3 B3 C4 G5 A5 B5 C6',learn:['Toner, der ikke kan være på systemet, får små <b>hjælpelinjer</b>. Man tæller videre, linje, mellemrum, linje.','Under systemet: C (én hjælpelinje), H (lige under), A (to hjælpelinjer). Over systemet: A (én hjælpelinje), H, C (to hjælpelinjer).']},
@@ -372,6 +374,7 @@ function illus(k){
   [0,1,3,4,5,7,8,10,11,12].forEach(i=>s+=`<rect x="${10+i*48+32}" y="10" width="30" height="92" rx="4" fill="#1b1612"/>`);
   s+=`<text x="${10+7*48+23}" y="150" text-anchor="middle" font-weight="700" fill="#fff">C</text><text x="${10+0*48+23}" y="150" text-anchor="middle" fill="#8a7f72">C</text>`;
   return `<svg viewBox="0 0 692 170" width="100%">${s}</svg>`}
+ if(k==='stems'){const ns=parse('E4 G4 B4 D5 F5');return `<svg viewBox="0 0 1000 270" width="100%">${staffSvg(ns,-1,'g',true)}<text x="540" y="30" text-anchor="middle" font-size="22" fill="var(--mute)" font-family="Inter,sans-serif">Halsen vender ned fra midterlinjen. Tonen er den samme.</text></svg>`}
  const map={staffC:['C4 D4 E4 F4 G4','g'],lines:['E4 G4 B4 D5 F5','g'],spaces:['F4 A4 C5 E5','g'],bass:['G2 B2 D3 F3 A3','f']};
  if(map[k]){const ns=parse(map[k][0]);return `<svg viewBox="0 0 1000 230" width="100%">${staffSvg(ns,-1,map[k][1],true)}</svg>`}
  if(k==='values'){const ink='var(--ink)';const it=[['Helnode','4 slag',0,0],['Halvnode','2 slag',0,1],['Fjerdedel','1 slag',1,1],['Ottendedel','½ slag',1,2]];
@@ -407,7 +410,7 @@ function tone(m,when=0,dur=1.2){try{const a=ac(),t=a.currentTime+when,f=440*2**(
  quietUntil=Math.max(quietUntil,performance.now()+(when+dur*.8)*1000)}catch(e){}}
 
 // ---------- nodesystem ----------
-function staffSvg(notes,cur,clef,names,quiz,fing,VW=1000){
+function staffSvg(notes,cur,clef,names,quiz,fing,VW=1000,guide=false){
  const top=95,g=20,bot=top+4*g,ref=clef==='f'?18:30,ink='var(--ink)';let s='';const cnt=VW<1000?4:8,gap=(VW-260)/(cnt-1);
  s+=`<rect x="0" y="${top-6}" width="${VW}" height="${4*g+12}" fill="var(--card)"/>`;
  for(let i=0;i<5;i++)s+=`<line x1="0" x2="${VW}" y1="${top+i*g}" y2="${top+i*g}" stroke="${ink}" stroke-opacity=".7" stroke-width="2"/>`;
@@ -425,6 +428,8 @@ function staffSvg(notes,cur,clef,names,quiz,fing,VW=1000){
   else if(fi)o+=`<text x="${x}" y="${fy}" text-anchor="middle" font-size="24" font-weight="700" font-family="Outfit,sans-serif" fill="${c}" fill-opacity=".8">${fi}</text>`;
   if(lbl)o+=`<text x="${x}" y="262" text-anchor="middle" font-size="22" font-weight="700" font-family="Outfit,sans-serif" fill="${c}">${dk(n)}</text>`;
   return o}
+ if(guide){for(let d=ref-2;d<=ref+10;d++){const k=d-ref,ln=k%2===0&&k>=0&&k<=8;const L2=dk({l:'CDEFGAB'[d%7],a:''});
+   s+=`<text x="${k%2===0?116:146}" y="${yOf(d)+6}" text-anchor="middle" font-size="17" font-weight="700" font-family="Outfit,sans-serif" fill="${k%2===0?'#8b5cf6':'#e0a100'}">${L2}</text>`}}
  if(cur<0){notes.forEach((n,i)=>s+=head(n,180+i*(700/Math.max(1,notes.length-1||1)),ink,true));return s}
  if(!notes.length)return s;
  const from=Math.max(0,cur-1),to=Math.min(notes.length,from+cnt);
@@ -435,7 +440,11 @@ function staffSvg(notes,cur,clef,names,quiz,fing,VW=1000){
  return s}
 
 // ---------- øvelse ----------
-let L=null,seq=[],idx=0,wrong=0,last=null,hinted=false,streak=0,POS=[];
+let L=null,seq=[],idx=0,wrong=0,last=null,hinted=false,streak=0,POS=[],here=0;
+function where(n,clef){const ref=clef==='f'?18:30,k=n.d-ref;
+ if(k>=0&&k<=8)return k%2===0?`på ${k/2+1}. linje nedefra`:`i ${(k+1)/2}. mellemrum nedefra`;
+ if(k<0){const h=Math.floor(-k/2);return k%2===0?`på ${-k/2}. hjælpelinje under systemet`:(h?`under ${h}. hjælpelinje under systemet`:'lige under systemet')}
+ const a=k-8;return a%2===0?`på ${a/2}. hjælpelinje over systemet`:(a>1?`over ${(a-1)/2}. hjælpelinje over systemet`:'lige over systemet')}
 function makeQuiz(pool,n=12){const out=[];let prev=null;for(let i=0;i<n;i++){let c;do{c=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&c===prev);out.push(c);prev=c}return out}
 function start(l){L=l;idx=0;wrong=0;last=null;streak=0;
  seq=!l?[]:l.pool?makeQuiz(l.pool):l.notes;buildKb(l?(l.pool||seq):null);
@@ -443,7 +452,7 @@ function start(l){L=l;idx=0;wrong=0;last=null;streak=0;
  $('linstr').textContent=!l?'Frit spil':l.pool?'Find noden':'Spil noderne';
  $('show').style.display=l?'':'none';$('restart').style.display=l?'':'none';
  $('listen').style.display=l&&!l.pool?'':'none';$('namesl').style.display=l&&!l.pool?'':'none';
- $('pill').style.visibility=l?'':'hidden';$('menu').hidden=true;
+ $('pill').style.visibility=l?'':'hidden';$('help').style.display=l&&l.pool?'':'none';here=0;$('menu').hidden=true;
  $('msg').className='msg';$('msg').textContent=!l?'Slå en tangent an.':l.pool?'Læs noden og spil den.':l.desc;
  show('s-play');draw();
  if(!micLive())startMic()}
@@ -456,18 +465,23 @@ function draw(){
  if(!L.pool&&!fin){const k=key(t.m);if(k){k.classList.add('t');const fi=fingerFor(idx);if(fi){const f=document.createElement('span');f.className='fing';f.textContent=fi;k.appendChild(f)}}}
  $('progbar').style.width=(idx/seq.length*100)+'%';$('progtxt').textContent=Math.min(idx+1,seq.length)+'/'+seq.length;
  const VW=innerWidth<600?600:1000;$('staff').setAttribute('viewBox',`0 0 ${VW} 270`);
- $('staff').innerHTML=staffSvg(seq,idx,clef,DB.set.names,!!L.pool,L.pool?null:fingerFor,VW)}
+ $('staff').innerHTML=staffSvg(seq,idx,clef,DB.set.names,!!L.pool,L.pool?null:fingerFor,VW,!!(L.pool&&DB.set.guide));
+ $('help').classList.toggle('on',!!DB.set.guide)}
 addEventListener('resize',()=>{if($('s-play').classList.contains('show'))draw()});
 function onNote(m,tap){if(!$('menu').hidden||!$('s-play').classList.contains('show'))return;last=m;
  if(!L){flash(m,'hit');draw();$('msg').textContent=nmM(m)+okt(m)+(m===60?' (det midterste C)':'');return}
  if(idx>=seq.length)return;
  const t=seq[idx].m;const ok=DB.set.strict||tap?m===t:m%12===t%12;
- if(ok){flash(m,'hit');idx++;streak++;$('msg').className='msg ok';$('msg').textContent=L.pool?'Rigtigt, det var '+dk(seq[idx-1])+'.':['Godt!','Rigtigt!','Fint!','Ja!'][idx%4];
+ if(ok){flash(m,'hit');idx++;streak++;here=0;$('msg').className='msg ok';$('msg').textContent=L.pool?'Rigtigt, det var '+dk(seq[idx-1])+'.':['Godt!','Rigtigt!','Fint!','Ja!'][idx%4];
   if(streak>=3){const b=document.createElement('span');b.className='streak';b.textContent=streak+' i træk';$('msg').appendChild(b)}
   const pp=POS[idx-1];draw();if(pp)$('staff').insertAdjacentHTML('beforeend',`<circle class="burst" cx="${pp[0]}" cy="${pp[1]}" r="18" fill="none" stroke="var(--ok)" stroke-width="5"/>`);if(idx>=seq.length)setTimeout(finish,600)}
  else{wrong++;streak=0;flash(m,'miss');const sv=$('staff');sv.classList.remove('shake');void sv.getBBox;requestAnimationFrame(()=>sv.classList.add('shake'));$('msg').className='msg bad';
   const dir=m<t?'højere (til højre)':'lavere (til venstre)';
-  $('msg').textContent=L.pool?`Det var ${nmM(m)}. Den rigtige ligger ${dir}.`:`Det var ${nmM(m)}. Prøv ${dk(seq[idx])}, lidt ${dir}.`}}
+  here++;const cn=seq[idx],cl=L.clef||'g';
+  if(L.pool){if(here===1)$('msg').textContent=`Det var ${nmM(m)}. Tip: noden sidder ${where(cn,cl)}. Tryk Hjælp for bogstaverne.`;
+   else{$('msg').textContent=`Noden er ${dk(cn)}. Den ligger ${dir}. Find ${dk(cn)} og spil den.`;const k=key(cn.m);if(k)k.classList.add('t')}}
+  else $('msg').textContent=`Det var ${nmM(m)}. Prøv ${dk(seq[idx])}, lidt ${dir}.`}}
+$('help').onclick=()=>{DB.set.guide=!DB.set.guide;save();draw()};
 function finish(){const st=wrong<=1?3:wrong<=4?2:1;const p=me();
  if(p&&L){p.prog[L.id]=Math.max(p.prog[L.id]||0,st);save()}
  $('dtitle').textContent=st===3?'Flot klaret!':st===2?'Godt spillet!':'Du kom igennem!';
