@@ -129,7 +129,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .pill div{position:absolute;inset:0 auto 0 0;width:0;background:var(--acc);transition:width .25s}
 .pill span{position:absolute;inset:0;display:grid;place-items:center;font:700 17px Outfit,sans-serif}
 .staff{flex:1 1 auto;width:100%;min-height:0;max-height:none;display:block}
-.mini{display:none;position:relative;align-self:center;height:64px;margin:2px auto 0;touch-action:manipulation;user-select:none}
+.mini{display:none;position:relative;align-self:center;height:64px;margin:4px auto 0;touch-action:manipulation;user-select:none}
 .mini .mw{width:var(--kw,34px);height:64px;background:#fffdf8;border:1px solid #cfc5b6;border-radius:0 0 6px 6px;margin:0 1px;display:inline-flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font:700 15px Outfit,sans-serif;color:#4a3878;position:relative;vertical-align:top}
 .mini .mb2{position:absolute;top:0;width:calc(var(--kw,34px) * .66);height:38px;background:#1b1612;border-radius:0 0 4px 4px;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font:700 9px Inter,sans-serif;color:#cfc2ee}
 .mini .t{background:var(--acc);color:#fff}.mini .mc::after{content:"";position:absolute;top:8px;width:5px;height:5px;border-radius:50%;background:var(--felt)}
@@ -222,8 +222,8 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
     <div class="pill" id="pill"><div id="progbar"></div><span id="progtxt"></span></div>
   </div>
   <div class="warn" id="warn"></div>
-  <svg class="staff" id="staff" viewBox="0 0 1000 270" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Noder"></svg>
   <div class="mini" id="mini" aria-label="Lille klaver med tonenavne"></div>
+  <svg class="staff" id="staff" viewBox="0 0 1000 270" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Noder"></svg>
   <div class="under"><span class="msg" id="msg"></span><span class="heard" id="heard">Hører: –</span><span class="meter"><span id="lvl"></span></span></div>
   <div class="kb" id="kb"></div>
   <div class="menu" id="menu" hidden><div class="mpanel">
