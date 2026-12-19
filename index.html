@@ -122,6 +122,12 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .pill div{position:absolute;inset:0 auto 0 0;width:0;background:var(--acc);transition:width .25s}
 .pill span{position:absolute;inset:0;display:grid;place-items:center;font:700 17px Outfit,sans-serif}
 .staff{flex:1 1 auto;width:100%;min-height:0;max-height:none;display:block}
+.mini{display:none;position:relative;align-self:center;height:64px;margin:2px auto 0;touch-action:manipulation;user-select:none}
+.mini .mw{width:var(--kw,34px);height:64px;background:#fffdf8;border:1px solid #cfc5b6;border-radius:0 0 6px 6px;margin:0 1px;display:inline-flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font:700 15px Outfit,sans-serif;color:#4a3878;position:relative;vertical-align:top}
+.mini .mb2{position:absolute;top:0;width:calc(var(--kw,34px) * .66);height:38px;background:#1b1612;border-radius:0 0 4px 4px;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font:700 9px Inter,sans-serif;color:#cfc2ee}
+.mini .t{background:var(--acc);color:#fff}.mini .mc::after{content:"";position:absolute;top:8px;width:5px;height:5px;border-radius:50%;background:var(--felt)}
+.mini .hit{background:var(--ok)!important;color:#fff}.mini .miss{background:var(--bad)!important;color:#fff}
+@media(orientation:landscape){body.nokb .mini{display:block}}
 .under{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;padding:4px 16px;min-height:40px}
 .under .msg{font-size:clamp(17px,2.4vw,24px);font-weight:600;color:var(--mute)}.under .msg.ok{color:var(--ok)}.under .msg.bad{color:var(--bad)}
 .under .heard{font-size:13px;color:var(--mute)}
@@ -210,6 +216,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
   </div>
   <div class="warn" id="warn"></div>
   <svg class="staff" id="staff" viewBox="0 0 1000 270" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Noder"></svg>
+  <div class="mini" id="mini" aria-label="Lille klaver med tonenavne"></div>
   <div class="under"><span class="msg" id="msg"></span><span class="heard" id="heard">Hører: –</span><span class="meter"><span id="lvl"></span></span></div>
   <div class="kb" id="kb"></div>
   <div class="menu" id="menu" hidden><div class="mpanel">
@@ -395,7 +402,14 @@ $('lgo').onclick=()=>{const l=pending;if(l.read){const p=me();if(p){p.prog[l.id]
 // ---------- tastatur ----------
 let LO=48,HI=72;
 const black=m=>[1,3,6,8,10].includes(m%12);
-function buildKb(notes){
+function buildMini(notes){const el=$('mini');if(!notes||!notes.length){el.innerHTML='';return}
+ const ms=notes.map(n=>n.m);let lo=Math.min(...ms),hi=Math.max(...ms);lo-=lo%12;hi=Math.max(hi,lo+7);if(black(hi))hi++;
+ let wc=()=>{let c=0;for(let m=lo;m<=hi;m++)if(!black(m))c++;return c};const n=wc();el.style.setProperty('--kw',`min(34px,calc(88vw / ${n} - 2px))`);
+ let h='',wi=0;for(let m=lo;m<=hi;m++)if(!black(m)){h+=`<span class="mw${m===60?' mc':''}" data-m="${m}">${nmM(m)}</span>`;wi++}
+ wi=0;for(let m=lo;m<=hi;m++){if(!black(m)){wi++;continue}if(m-1<lo)continue;h+=`<span class="mb2" data-m="${m}" style="left:calc(${wi} * (var(--kw) + 2px) - var(--kw) * .33)">${nmM(m)}</span>`}
+ el.innerHTML=h}
+$('mini').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();const m=+k.dataset.m;tone(m);onNote(m,true)});
+function buildKb(notes){buildMini(notes);
  if(notes&&notes.length){const ms=notes.map(n=>n.m);let lo=Math.floor(Math.min(...ms)/12)*12,hi=Math.ceil(Math.max(...ms)/12)*12;
   if(hi-lo<24){if(lo>=48&&hi<=72){lo=48;hi=72}else hi=lo+24}LO=lo;HI=hi}else{LO=48;HI=72}
  const whites=[];for(let m=LO;m<=HI;m++)if(!black(m))whites.push(m);const W=whites.length;let h='';
@@ -403,7 +417,7 @@ function buildKb(notes){
  for(let m=LO;m<=HI;m++)if(black(m)){const wi=whites.indexOf(m-1)+1;h+=`<div class="b" data-m="${m}" style="left:calc(${wi/W*100}% - ${100/W*0.3}%);width:${100/W*0.6}%"><span>${nmM(m)}</span></div>`}
  $('kb').innerHTML=h}
 const key=m=>$('kb').querySelector(`[data-m="${m}"]`);
-function flash(m,c,ms=450){const k=key(m);if(!k)return;k.classList.add(c);setTimeout(()=>k.classList.remove(c),ms)}
+function flash(m,c,ms=450){[key(m),$('mini').querySelector(`[data-m="${m}"]`)].forEach(k=>{if(!k)return;k.classList.add(c);setTimeout(()=>k.classList.remove(c),ms)})}
 $('kb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();const m=+k.dataset.m;tone(m);onNote(m,true)});
 
 // ---------- lyd ----------
@@ -463,11 +477,11 @@ function start(l){L=l;idx=0;wrong=0;last=null;streak=0;
  if(!micLive())startMic()}
 function fingerFor(i){if(!L)return 0;if(L.fs)return L.fs[i];if(L.pos)return FING[seq[i].m]||0;return 0}
 function draw(){
- document.querySelectorAll('#kb .t').forEach(k=>k.classList.remove('t'));document.querySelectorAll('#kb .fing').forEach(f=>f.remove());
+ document.querySelectorAll('#kb .t,#mini .t').forEach(k=>k.classList.remove('t'));document.querySelectorAll('#kb .fing').forEach(f=>f.remove());
  const clef=L&&L.clef||'g';
  if(!L){$('staff').setAttribute('viewBox','0 0 1000 270');$('staff').innerHTML=staffSvg(last!=null?[fromM(last)]:[],0,last!=null&&last<60?'f':'g',true);return}
  const fin=idx>=seq.length,t=seq[Math.min(idx,seq.length-1)];hinted=false;
- if(!L.pool&&!fin){const k=key(t.m);if(k){k.classList.add('t');const fi=fingerFor(idx);if(fi){const f=document.createElement('span');f.className='fing';f.textContent=fi;k.appendChild(f)}}}
+ if(!L.pool&&!fin){const mk=$('mini').querySelector(`[data-m="${t.m}"]`);if(mk)mk.classList.add('t');const k=key(t.m);if(k){k.classList.add('t');const fi=fingerFor(idx);if(fi){const f=document.createElement('span');f.className='fing';f.textContent=fi;k.appendChild(f)}}}
  $('progbar').style.width=(idx/seq.length*100)+'%';$('progtxt').textContent=Math.min(idx+1,seq.length)+'/'+seq.length;
  const VW=innerWidth<600?600:1000;$('staff').setAttribute('viewBox',`0 0 ${VW} 270`);
  $('staff').innerHTML=staffSvg(seq,idx,clef,DB.set.names,!!L.pool,L.pool?null:fingerFor,VW,!!(L.pool&&DB.set.guide));
