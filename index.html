@@ -260,6 +260,9 @@ const TRACKS=[
 {id:'grund',name:'Første tangenter',color:'#8b5cf6',desc:'Find rundt på klaviaturet og læg højre hånd i C-stilling.',lessons:[
  {id:'c',title:'Find C',desc:'Det midterste C.',n:'C4 C4 C4 C4',pos:1,learn:['Klaviaturet gentager sig selv: to sorte tangenter, tre sorte tangenter, igen og igen.','C ligger altid lige til venstre for de <b>to</b> sorte tangenter. Det C, der er nærmest midten af klaveret, kaldes <b>det midterste C</b>, og det er dit hjem.','Sæt dig midt for klaveret med højre tommelfinger på det midterste C. Spil det fire gange.'],ill:'kbC'},
  {id:'cde',title:'C, D og E',desc:'Tommel, pegefinger, langemand.',n:'C4 D4 E4 D4 C4 D4 E4 E4 D4 C4',pos:1,learn:['Fingrene har numre: tommelfinger er 1, pegefinger 2, langemand 3, ringfinger 4 og lillefinger 5.','Læg finger 1 på C, 2 på D og 3 på E. Hold fingrene let bøjede, som om du holder en appelsin.']},
+ {id:'fg1',title:'F og G',desc:'Ringfinger og lillefinger.',n:'F4 G4 F4 G4 G4 F4 F4 G4 F4 G4',pos:1,learn:['F ligger lige til venstre for de <b>tre</b> sorte tangenter. G er tangenten lige til højre for F.','Lad tommelfingeren blive på C. Så ligger ringfingeren (4) på F og lillefingeren (5) på G.','Finger 4 og 5 er de svageste, så spil langsomt og tydeligt. Det bliver lettere for hver gang.'],ill:'kbFG'},
+ {id:'fg2',title:'Fingrene 3, 4 og 5',desc:'E, F og G sammen.',n:'E4 F4 G4 F4 E4 E4 F4 G4 G4 F4 E4 F4 G4',pos:1,learn:['Nu skal langemand (3), ringfinger (4) og lillefinger (5) arbejde sammen på E, F og G.','Hold hånden stille, og løft kun den finger, der skal spille.']},
+ {id:'fg3',title:'Find tonen',desc:'Alle fem tangenter blandet.',quiz:'C4 D4 E4 F4 G4',learn:['Nu blander vi C, D, E, F og G. Tangent viser en node, og du finder den med den rigtige finger.','Tommel er C, pegefinger D, langemand E, ringfinger F og lillefinger G.']},
  {id:'fg',title:'C-stillingen',desc:'Én finger på hver tangent fra C til G.',n:'C4 D4 E4 F4 G4 F4 E4 D4 C4',pos:1,learn:['C-stillingen er din første håndstilling: fem fingre på fem hvide tangenter, C D E F G.','Hånden bliver liggende, og fingrene gør arbejdet. Kig på noderne, ikke på hånden, så meget du kan.']},
  {id:'spring',title:'Små spring',desc:'Spring over en tangent.',n:'C4 E4 D4 F4 E4 G4 E4 C4',pos:1,learn:['Et spring over én tangent hedder en <b>terts</b>. På noderne går tonen fra en linje til næste linje, eller fra et mellemrum til næste mellemrum.']}
 ]},
@@ -348,7 +351,7 @@ $('newp').addEventListener('submit',e=>{e.preventDefault();const n=$('pname').va
 $('home').onclick=()=>{renderProfiles();show('s-home')};
 
 // ---------- kursuskort ----------
-const grundDone=p=>TRACKS[0].lessons.every(l=>p.prog[l.id]);
+const grundDone=p=>!!p.prog.spring||TRACKS[0].lessons.every(l=>p.prog[l.id]);
 function isOpen(l,p){if(DB.set.unlock)return true;const t=l.track;
  if(l.i>0)return !!p.prog[t.lessons[l.i-1].id];
  return t.id==='grund'||t.id==='noder'||grundDone(p)}
@@ -370,6 +373,10 @@ $('unlock').onchange=e=>{DB.set.unlock=e.target.checked;save();openList()};
 
 // ---------- lær-side ----------
 function illus(k){
+ if(k==='kbFG'){let s='';for(let i=0;i<14;i++)s+=`<rect x="${10+i*48}" y="10" width="46" height="150" rx="5" fill="${i===10?'#2f7de1':i===11?'#8b5cf6':'#fffdf8'}" stroke="#cfc5b6"/>`;
+  [0,1,3,4,5,7,8,10,11,12].forEach(i=>s+=`<rect x="${10+i*48+32}" y="10" width="30" height="92" rx="4" fill="#1b1612"/>`);
+  s+=`<text x="${10+7*48+23}" y="150" text-anchor="middle" font-weight="700" fill="#8a7f72">C</text><text x="${10+10*48+23}" y="150" text-anchor="middle" font-weight="700" fill="#fff">F</text><text x="${10+11*48+23}" y="150" text-anchor="middle" font-weight="700" fill="#fff">G</text>`;
+  return `<svg viewBox="0 0 692 170" width="100%">${s}</svg>`}
  if(k==='kbC'){let s='';for(let i=0;i<14;i++)s+=`<rect x="${10+i*48}" y="10" width="46" height="150" rx="5" fill="${i===7?'var(--acc)':'#fffdf8'}" stroke="#cfc5b6"/>`;
   [0,1,3,4,5,7,8,10,11,12].forEach(i=>s+=`<rect x="${10+i*48+32}" y="10" width="30" height="92" rx="4" fill="#1b1612"/>`);
   s+=`<text x="${10+7*48+23}" y="150" text-anchor="middle" font-weight="700" fill="#fff">C</text><text x="${10+0*48+23}" y="150" text-anchor="middle" fill="#8a7f72">C</text>`;
